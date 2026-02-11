@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>分数のなかまわけ練習帳</title>
+    <!-- Kosugi Maru フォントの読み込み -->
+    <link href="https://fonts.googleapis.com/css2?family=Kosugi+Maru&family=Noto+Sans+JP:wght@500&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --accent-color: #ff9f43;
+            --success-color: #2ecc71;
+            --danger-color: #ff4757;
+            --bg-color: #fdfcf0;
+            --text-color: #2c3e50;
+        }
+
+        body {
+            font-family: "Kosugi Maru", "Noto Sans JP", sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .no-print {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(5px);
+            width: 100%;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        button {
+            font-family: inherit;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            border-radius: 30px;
+            font-weight: bold;
+            color: white;
+            transition: all 0.2s;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: none;
+        }
+
+        .btn-new { background-color: var(--accent-color); }
+        .btn-check { background-color: var(--success-color); }
+        .btn-save { background-color: #9b59b6; }
+        .btn-print { background-color: var(--primary-color); }
+
+        .page {
+            background: white;
+            width: 95%;
+            max-width: 210mm;
+            min-height: 297mm;
+            padding: 15mm;
+            margin: 20px 0;
+            box-sizing: border-box;
+            box-shadow: 0 0 15px rgba(0,0,0,0.05);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            font-size: 26px;
+            margin-bottom: 10px;
+            border-bottom: 3px double var(--primary-color);
+            padding-bottom: 10px;
+        }
+
+        .instruction-banner {
+            background: #fff9e6;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--accent-color);
+            font-size: 18px;
+            line-height: 1.5;
+        }
+
+        .header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            font-size: 18px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .user-info-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 5px;
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .name-box {
+            border-bottom: 2px solid #333;
+            width: 100%;
+            max-width: 350px;
+            display: flex;
+            align-items: baseline;
+            padding-bottom: 2px;
+            white-space: nowrap;
+        }
+
+        .name-box input {
+            border: none;
+            font-family: inherit;
+            font-size: 20px;
+            width: 100%;
+            outline: none;
+            background: transparent;
+        }
+
+        #score-display {
+            font-size: 24px;
+            color: var(--danger-color);
+            font-weight: bold;
+            min-height: 30px;
+        }
+
+        .problem-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            flex-grow: 1;
+        }
+
+        .problem-card {
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 20px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: #fff;
+            min-height: 180px;
+        }
+
+        .p-num {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            width: 28px;
+            height: 28px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        /* 分数表示スタイル */
+        .fraction-display {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 15px;
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .fraction {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+        }
+        .frac-num { border-bottom: 2px solid #333; padding: 0 5px; line-height: 1.1; }
+        .frac-den { padding: 0 5px; line-height: 1.1; }
+        .whole-num { font-size: 40px; }
+
+        /* 入力エリア */
+        .ans-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ans-input {
+            width: 100px;
+            height: 45px;
+            border: 2px solid var(--primary-color);
+            border-radius: 8px;
+            text-align: center;
+            font-size: 20px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .mark {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            font-size: 50px;
+            font-weight: bold;
+            z-index: 10;
+        }
+        .correct, .wrong { color: var(--danger-color); }
+
+        /* モーダル */
+        #modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            max-width: 450px;
+            width: 85%;
+        }
+        .modal-content p {
+            line-height: 1.6;
+            font-size: 18px;
+        }
+
+        @media print {
+            @page { size: A4 portrait; margin: 10mm; }
+            .no-print, #modal-overlay, #fireworks { display: none !important; }
+            body { background: white; }
+            .page { box-shadow: none; border: none; width: 100%; margin: 0; padding: 5mm; }
+            .mark, #score-display { display: none !important; }
+            .problem-card { border-color: #ccc; }
+            .ans-input { border: 2px solid #333 !important; }
+        }
+
+        canvas#fireworks {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 2500;
+        }
+
+        @media (max-width: 600px) {
+            .problem-list { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<div class="no-print">
+    <button class="btn-new" onclick="makeProblems()">新しい問題</button>
+    <button class="btn-check" onclick="check()">答え合わせ</button>
+    <button class="btn-save" onclick="downloadResult()">結果を画像で保存</button>
+    <button class="btn-print" onclick="handlePrint()">印刷する</button>
+</div>
+
+<div class="page" id="capture-target">
+    <h1>分数のなかまわけ練習帳</h1>
+
+    <div class="instruction-banner">
+        次の分数はどれですか。□に <b>真</b>、<b>仮</b>、<b>帯</b> のどれかを かきましょう。<br>
+        <small>（真…真分数、仮…仮分数、帯…帯分数）</small>
+    </div>
+
+    <div class="header-info">
+        <div id="today-date" style="font-weight:bold; padding-top:5px;"></div>
+        <div class="user-info-right">
+            <div class="name-box">
+                <span style="flex-shrink:0; margin-right:5px;">なまえ：</span>
+                <input type="text" id="user-name" placeholder="なまえをかいてね">
+            </div>
+            <div id="score-display"></div>
+        </div>
+    </div>
+
+    <div id="problem-area" class="problem-list"></div>
+</div>
+
+<div id="modal-overlay">
+    <div class="modal-content">
+        <h2 id="modal-title"></h2>
+        <p id="modal-message"></p>
+        <button style="background:var(--primary-color); margin-top:15px; color:white; border:none; padding:10px 30px; border-radius:30px; cursor:pointer;" onclick="closeModal()">とじる</button>
+    </div>
+</div>
+
+<script>
+    let correctAnswers = [];
+    let currentScore = 0;
+
+    function handlePrint() {
+        window.focus();
+        setTimeout(() => window.print(), 250);
+    }
+
+    const today = new Date();
+    document.getElementById('today-date').innerText = `${today.getFullYear()}年${today.getMonth()+1}月${today.getDate()}日`;
+
+    function getFractionHTML(whole, num, den) {
+        let html = '<div class="fraction-display">';
+        if (whole > 0) html += `<span class="whole-num">${whole}</span>`;
+        html += `<div class="fraction"><div class="frac-num">${num}</div><div class="frac-den">${den}</div></div>`;
+        html += '</div>';
+        return html;
+    }
+
+    function makeProblems() {
+        const area = document.getElementById('problem-area');
+        area.innerHTML = '';
+        document.getElementById('score-display').innerText = '';
+        correctAnswers = [];
+
+        for (let i = 1; i <= 10; i++) {
+            let type = Math.floor(Math.random() * 3); // 0:真, 1:仮, 2:帯
+            let whole = 0, num, den, ansLabel;
+
+            const baseDenom = [2, 3, 4, 5, 6, 7, 8, 9, 10][Math.floor(Math.random() * 9)];
+
+            if (type === 0) {
+                // 真分数 (分子 < 分母)
+                den = baseDenom;
+                num = Math.floor(Math.random() * (den - 1)) + 1;
+                ansLabel = "真";
+            } else if (type === 1) {
+                // 仮分数 (分子 >= 分母)
+                den = baseDenom;
+                // 分母と同じか、それより大きい数（最大3倍程度まで）
+                num = Math.floor(Math.random() * den * 2) + den;
+                ansLabel = "仮";
+            } else {
+                // 帯分数 (整数と真分数)
+                whole = Math.floor(Math.random() * 3) + 1;
+                den = baseDenom;
+                num = Math.floor(Math.random() * (den - 1)) + 1;
+                ansLabel = "帯";
+            }
+
+            correctAnswers.push(ansLabel);
+
+            const card = document.createElement('div');
+            card.className = 'problem-card';
+            card.innerHTML = `
+                <div class="p-num">${i}</div>
+                ${getFractionHTML(whole, num, den)}
+                <div class="ans-area">
+                    <input type="text" class="ans-input" id="input-${i}" placeholder="真・仮・帯" maxlength="3" autocomplete="off">
+                </div>
+                <div id="mark-${i}" class="mark"></div>
+            `;
+            area.appendChild(card);
+        }
+    }
+
+    function check() {
+        currentScore = 0;
+        let unansweredCount = 0;
+
+        for (let i = 1; i <= 10; i++) {
+            const inputEl = document.getElementById(`input-${i}`);
+            const userVal = inputEl.value.trim();
+            const mark = document.getElementById(`mark-${i}`);
+            
+            if (userVal === "") {
+                unansweredCount++;
+                mark.innerHTML = '×';
+                mark.className = 'mark wrong';
+                continue;
+            }
+
+            // 「真分数」のようにフルで書いても、「真」だけでも正解にする
+            if (userVal.includes(correctAnswers[i-1])) {
+                mark.innerHTML = '〇';
+                mark.className = 'mark correct';
+                currentScore += 10;
+                inputEl.style.borderColor = "#2ecc71";
+            } else {
+                mark.innerHTML = '×';
+                mark.className = 'mark wrong';
+                inputEl.style.borderColor = "#ff4757";
+            }
+        }
+
+        document.getElementById('score-display').innerText = `${currentScore} / 100点`;
+
+        let title = "答え合わせ";
+        let message = "";
+
+        if (currentScore === 100) {
+            launchFireworks();
+            title = "✨ かんぺき！ 100点満点！ ✨";
+            message = "すごすぎる！分数の種類を完ぺきに見分けられたね！<br>" +
+                      "君はもう「分数のなかまわけマスター」だ！<br>" +
+                      "この調子で、分数の計算もどんどん得意になっていこう！<br>" +
+                      "今日のがんばりは、最高にすばらしいよ！";
+        } else if (currentScore <= 20 && currentScore > 0) {
+            title = "よくがんばったね！";
+            message = `正解が <strong>${currentScore / 10}問</strong> あったね！まずは正解できた自分をたくさんほめてあげよう！<br>` +
+                      "・分子が分母より小さいのが <strong>真分数</strong><br>" +
+                      "・分子が分母と同じか大きいのが <strong>仮分数</strong><br>" +
+                      "・整数の横に分数がついているのが <strong>帯分数</strong> だよ。<br>" +
+                      "もう一度だけ、じっくり見直してチャレンジしてみよう。次はもっと「〇」が増えるよ！";
+        } else if (currentScore === 0) {
+            title = "次はきっとできるよ！";
+            message = "むずかしかったかな？でも、最後まであきらめずに解いたことがとってもえらいよ！<br>" +
+                      "分数の形をよく見てみると、なかまわけのヒントがかくれているよ。<br>" +
+                      "お家の人や先生と一緒に、もう一度言葉の意味を確認してみてね。<br>" +
+                      "君なら次は絶対に正解できるはずだよ。がんばれ！";
+        } else {
+            title = "いい調子だね！";
+            message = `点数は <strong>${currentScore}点</strong> でした！<br>` +
+                      "あと一歩で満点だね！すごくおしい！<br>" +
+                      "間違えたところの分数の形を、もう一回だけ確認してみよう。<br>" +
+                      "次は絶対に100点がとれるはずだよ。もう一度やってみない？";
+        }
+
+        showModal(title, message);
+    }
+
+    function showModal(title, msg) {
+        document.getElementById('modal-title').innerHTML = title;
+        document.getElementById('modal-message').innerHTML = msg;
+        document.getElementById('modal-overlay').style.display = 'flex';
+    }
+
+    function closeModal() { document.getElementById('modal-overlay').style.display = 'none'; }
+
+    async function downloadResult() {
+        const target = document.getElementById('capture-target');
+        const name = document.getElementById('user-name').value || "なまえなし";
+        showModal("保存中", "画像を生成しています...");
+        try {
+            const canvas = await html2canvas(target, { scale: 2, backgroundColor: "#fdfcf0" });
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = `分数のなかまわけ_${name}.jpg`;
+            a.click();
+            closeModal();
+        } catch (e) {
+            showModal("エラー", "保存に失敗しました。");
+        }
+    }
+
+    // --- 花火エンジン ---
+    const f_canvas = document.getElementById('fireworks');
+    const ctx = f_canvas.getContext('2d');
+    let particles = [];
+    function f_resize() { f_canvas.width = window.innerWidth; f_canvas.height = window.innerHeight; }
+    window.addEventListener('resize', f_resize);
+    f_resize();
+
+    class Particle {
+        constructor(x, y, color) {
+            this.x = x; this.y = y; this.color = color;
+            this.vel = { x: (Math.random()-0.5)*15, y: (Math.random()-0.5)*15 };
+            this.life = 1.0;
+        }
+        draw() {
+            ctx.globalAlpha = this.life;
+            ctx.fillStyle = this.color;
+            ctx.beginPath(); ctx.arc(this.x, this.y, 3, 0, Math.PI*2); ctx.fill();
+        }
+        update() { this.x += this.vel.x; this.y += this.vel.y; this.vel.y += 0.15; this.life -= 0.02; }
+    }
+
+    let animationId = null;
+    function launchFireworks() {
+        const colors = ['#FF5252', '#FFEB3B', '#2196F3', '#E91E63', '#00E676'];
+        for(let f=0; f<8; f++) {
+            setTimeout(() => {
+                const x = Math.random()*f_canvas.width;
+                const y = Math.random()*f_canvas.height*0.5;
+                const color = colors[Math.floor(Math.random()*colors.length)];
+                for(let i=0; i<40; i++) particles.push(new Particle(x, y, color));
+            }, f*200);
+        }
+        if(!animationId) f_animate();
+    }
+
+    function f_animate() {
+        ctx.clearRect(0,0,f_canvas.width, f_canvas.height);
+        particles = particles.filter(p => p.life > 0);
+        particles.forEach(p => { p.update(); p.draw(); });
+        if(particles.length > 0) animationId = requestAnimationFrame(f_animate);
+        else animationId = null;
+    }
+
+    window.onload = makeProblems;
+</script>
+</body>
+</html>
